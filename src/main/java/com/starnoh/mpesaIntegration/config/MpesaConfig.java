@@ -6,6 +6,13 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class MpesaConfig {
+    public String getConsumerSecret() {
+        return consumerSecret;
+    }
+
+    public String getConsumerKey() {
+        return consumerKey;
+    }
 
     @Value("${mpesa.consumer.key}")
     private String consumerKey;
