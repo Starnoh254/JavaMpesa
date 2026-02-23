@@ -1,7 +1,11 @@
 package com.starnoh.mpesaIntegration.service;
 
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.starnoh.mpesaIntegration.config.MpesaConfig;
+import org.json.JSONException;
+import org.json.JSONObject;
 import org.springframework.stereotype.Service;
 import okhttp3.*;
 
@@ -26,7 +30,7 @@ public class MpesaAuthService {
 
             try {
                 generateNewToken();
-            }catch(IOException e) {
+            }catch(IOException | JSONException e) {
                 throw new RuntimeException("Failed to generate M-pesa access token" , e);
             }
 
@@ -34,7 +38,7 @@ public class MpesaAuthService {
         return accessToken;
     }
 
-    private void generateNewToken() throws IOException {
+    private void generateNewToken() throws IOException, JSONException {
         OkHttpClient client = new OkHttpClient();
 
         String consumerKey = mpesaConfig.getConsumerKey();
@@ -43,15 +47,21 @@ public class MpesaAuthService {
         String credentials = consumerKey + ":" + consumerSecret;
         String encoded = Base64.getEncoder().encodeToString(credentials.getBytes());
 
-        RequestBody body = RequestBody.create(new byte[0], null);
-
         Request request = new Request.Builder()
-                .url("https://api.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials")
+                .url("https://sandbox.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials")
                 .header("Authorization", "Basic " + encoded)
-                .post(body)
+                .get()
                 .build();
 
         Response response = client.newCall(request).execute();
-        System.out.println(response.body().string());
+        String json = response.body().string();
+        System.out.println(response.code());
+        System.out.println("Token response: " + json);
+
+        JSONObject jsonObject = new JSONObject(json);
+        accessToken = jsonObject.getString("access_token");
+//        int expiresIn = jsonObject.getInt("expires_in");
+
+
     }
 }
